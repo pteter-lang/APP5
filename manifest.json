@@ -1,0 +1,19 @@
+{
+  "name": "王智立错题APP",
+  "short_name": "王智立错题",
+  "description": "拍照自动扫描保存错题、读取日历并按艾宾浩斯遗忘曲线提醒记忆的卡通错题本",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F8FB",
+  "theme_color": "#3B9FE6",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "appId": "com.wangzhili.cuoti",
+  "appName": "王智立错题APP",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#F6F8FB"
+  }
+}

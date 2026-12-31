@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3B9FE6" />
+  <title>王智立错题APP</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="app-header">
+      <div class="brand-group">
+        <img src="./icon.png" alt="王智立错题APP图标" class="app-logo" />
+        <div>
+          <div class="brand-title">王智立错题APP</div>
+          <div class="brand-subtitle">🦉 艾宾浩斯智能记忆本</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="streak-badge" title="连续复习打卡天数">
+          <span>🔥</span>
+          <span id="streakCount">0天</span>
+        </div>
+        <button class="icon-btn" id="btnNotifyBell" title="开启复习提醒通知" aria-label="开启复习提醒">🔔</button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 1. 首页 -->
+      <section id="view-home" class="tab-view active">
+        <div class="hero-banner hero-3d-banner">
+          <div class="mascot-3d-stage" id="mascot3D" title="点点小猫头鹰互动一下！" role="button" tabindex="0" aria-label="3D卡通小猫头鹰">
+            <div class="mascot-shadow"></div>
+            <div class="mascot-3d">
+              <div class="m-bulb">💡</div>
+              <div class="m-ear m-ear-l"></div>
+              <div class="m-ear m-ear-r"></div>
+              <div class="m-body">
+                <div class="m-belly"></div>
+                <div class="m-eyes">
+                  <div class="m-glass"><span class="m-eye"><i class="m-pupil"></i></span></div>
+                  <div class="m-glass"><span class="m-eye"><i class="m-pupil"></i></span></div>
+                </div>
+                <div class="m-beak"></div>
+                <div class="m-blush m-blush-l"></div>
+                <div class="m-blush m-blush-r"></div>
+              </div>
+              <div class="m-wing m-wing-l"><span class="m-pencil">✏️</span></div>
+              <div class="m-wing m-wing-r"></div>
+              <div class="m-feet"><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="hero-text">
+            <h2 id="heroGreeting">嗨，王智立！</h2>
+            <p id="heroSub">还没有错题，快去拍第一道题吧</p>
+            <span class="mascot-tip-pill" id="mascotTip">点我打招呼呀～</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-bubble bg-coral" data-jump="ebbinghaus">
+            <div class="stat-num" id="statDue">0</div>
+            <div class="stat-label">今日待复习</div>
+          </div>
+          <div class="stat-bubble bg-sky" data-jump="book">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">全部错题</div>
+          </div>
+          <div class="stat-bubble bg-mint" data-jump="book">
+            <div class="stat-num" id="statMastered">0</div>
+            <div class="stat-label">已牢记</div>
+          </div>
+        </div>
+
+        <div class="smart-tip" id="homeSmartTip">
+          <span style="font-size:20px;">📅</span>
+          <span id="homeSmartTipText">正在读取今天的日历安排…</span>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" data-jump="scan">📷 拍照扫错题</button>
+          <button class="btn btn-mint" id="btnStartReviewHome">🧠 开始复习</button>
+        </div>
+
+        <div class="card card-sun">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">🏆 记忆掌握进度</strong>
+            <span style="font-size:13px;font-weight:800;" id="masteryPctText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="masteryBar" style="width:0%"></div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-soft);font-weight:700;">拍照自动扫描保存，系统按 1→2→4→7→15→30 天提醒复习</div>
+        </div>
+
+        <div class="section-head">
+          <h3>⏰ 今日待记忆错题</h3>
+          <button class="link-btn" data-jump="ebbinghaus">看遗忘曲线 ›</button>
+        </div>
+        <div id="homeDueList"></div>
+      </section>
+
+      <!-- 2. 拍照扫错题 -->
+      <section id="view-scan" class="tab-view">
+        <div class="card card-sky">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:16px;font-weight:900;">📷 拍照自动扫描错题</h3>
+            <span class="auto-save-pill" id="scanSavePill">✓ 自动保存已开启</span>
+          </div>
+
+          <div class="scanner-stage" id="scannerStage">
+            <div class="scanner-placeholder" id="scanPlaceholder">
+              <span class="big-emoji">📸</span>
+              <p style="font-size:14px;font-weight:800;">把错题放进框框里</p>
+              <p style="font-size:12px;opacity:0.8;margin-top:4px;">拍照后自动增强清晰度、识别内容并保存</p>
+            </div>
+            <video id="cameraVideo" playsinline autoplay muted style="display:none;"></video>
+            <img id="scanPreviewImg" alt="扫描预览" style="display:none;" />
+            <div class="scan-frame" id="scanFrame"></div>
+            <div class="scan-laser" id="scanLaser"></div>
+          </div>
+
+          <div class="scan-status" id="scanStatus">正在扫描…</div>
+
+          <div class="action-row" style="margin-bottom:8px;">
+            <button class="btn btn-primary" id="btnToggleCamera">🎥 打开摄像头</button>
+            <button class="btn btn-sun" id="btnPickPhoto">🖼️ 拍摄/选照片</button>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+
+          <button class="btn btn-mint btn-block" id="btnShutter" style="display:none;margin-bottom:10px;">
+            ✨ 咔嚓！立即扫描并自动保存
+          </button>
+
+          <div class="scan-tools" id="scanTools" style="display:none;">
+            <button class="btn btn-white btn-sm" id="btnFilterEnhance">✨ 扫描增强</button>
+            <button class="btn btn-white btn-sm" id="btnFilterBW">📄 黑白试卷</button>
+            <button class="btn btn-white btn-sm" id="btnFilterOrig">🎨 原图</button>
+            <button class="btn btn-white btn-sm" id="btnRotate90">🔄 旋转90°</button>
+            <button class="btn btn-white btn-sm" id="btnRescanOCR">🔍 重新识别</button>
+          </div>
+        </div>
+
+        <div class="card" id="scanEditCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:15px;font-weight:700;">🏷️ 知识点标签（已自动保存）</h3>
+            <span class="q-sub" id="draftStatus">等待拍照</span>
+          </div>
+
+          <div class="form-group">
+            <label for="qSubjectInput">科目</label>
+            <select id="qSubjectInput" class="form-control">
+              <option value="数学">📐 数学</option>
+              <option value="语文">📖 语文</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="qTitleInput">识别出的知识点（可直接点下方快捷切换）</label>
+            <input type="text" id="qTitleInput" class="form-control" placeholder="例如：分数加减与通分 / 古诗文默写" />
+            <div class="chip-row" id="knowledgeQuickChips" style="margin-top:8px;margin-bottom:0;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="qNoteInput">一句话易错提示（可选）</label>
+            <input type="text" id="qNoteInput" class="form-control" placeholder="例如：先通分再相加！" />
+          </div>
+
+          <button class="btn btn-mint btn-block" id="btnManualSaveNew">✓ 确认保存，开始艾宾浩斯记忆</button>
+        </div>
+      </section>
+
+      <!-- 3. 错题本 -->
+      <section id="view-book" class="tab-view">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="bookSearch" placeholder="搜索错题标题、知识点或笔记…" />
+        </div>
+
+        <div class="chip-row" id="subjectChips">
+          <button class="chip active" data-filter="全部">全部</button>
+          <button class="chip" data-filter="数学">📐 数学</button>
+          <button class="chip" data-filter="语文">📖 语文</button>
+          <button class="chip" data-filter="已牢记">🌟 已牢记</button>
+        </div>
+
+        <div id="bookList"></div>
+      </section>
+
+      <!-- 4. 日历 -->
+      <section id="view-calendar" class="tab-view">
+        <div class="card card-lavender">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 style="font-size:16px;font-weight:900;">📅 读取日历 & 智能排期</h3>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:10px;">
+            可导入手机/苹果/Google/Outlook 日历 (.ics) 读取日程，自动避开忙碌时间提醒王智立复习；也可一键导出艾宾浩斯复习提醒到手机日历。
+          </p>
+          <div class="action-row" style="margin-bottom:0;">
+            <button class="btn btn-lavender btn-sm" id="btnImportICS">📥 读取日历 (.ics)</button>
+            <button class="btn btn-mint btn-sm" id="btnExportICS">📤 导出提醒到日历</button>
+          </div>
+          <input type="file" id="icsInput" accept=".ics,text/calendar" hidden />
+        </div>
+
+        <div class="card">
+          <div class="cal-header">
+            <button class="icon-btn" id="calPrevMonth" aria-label="上个月">‹</button>
+            <div class="cal-month-title" id="calMonthTitle">2026年 12月</div>
+            <button class="icon-btn" id="calNextMonth" aria-label="下个月">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><i class="cal-dot review"></i> 艾宾浩斯复习</span>
+            <span><i class="cal-dot event"></i> 日历日程</span>
+            <span><i class="cal-dot done"></i> 当天无压力</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3 id="selectedDayTitle">📌 当日安排</h3>
+          <button class="btn btn-sun btn-sm" id="btnAddEvent">＋ 添加日程</button>
+        </div>
+
+        <div class="smart-tip" id="calSmartTip">
+          <span style="font-size:18px;">🦉</span>
+          <span id="calSmartTipText"></span>
+        </div>
+
+        <div id="selectedDayEvents"></div>
+        <div id="selectedDayReviews"></div>
+
+        <div class="card card-sun">
+          <h3 style="font-size:15px;font-weight:900;margin-bottom:8px;">🔔 每日记忆提醒设置</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label for="reminderTimeInput" style="font-size:13px;font-weight:800;">默认提醒时间</label>
+            <input type="time" id="reminderTimeInput" class="form-control" style="width:130px;" value="19:30" />
+            <button class="btn btn-primary btn-sm" id="btnSaveReminder">保存并开启通知</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 艾宾浩斯遗忘曲线 -->
+      <section id="view-ebbinghaus" class="tab-view">
+        <div class="card card-mint">
+          <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">🧠 艾宾浩斯遗忘曲线</h3>
+          <p style="font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:8px;">
+            每次在快忘掉的节点（1→2→4→7→15→30天）复习一下，王智立就能记得更牢！
+          </p>
+          <div class="curve-box" id="curveSvgContainer"></div>
+          <button class="btn btn-coral btn-block" id="btnStartReviewCurve">🚀 开始今日艾宾浩斯复习闯关</button>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:900;margin-bottom:10px;">📆 未来 7 天复习预报</h3>
+          <div id="forecastStrip" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:900;margin-bottom:6px;">📊 各记忆阶段错题分布</h3>
+          <div class="stage-grid" id="stageGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span>首页</span>
+      </button>
+      <button class="nav-item" data-tab="book">
+        <span class="nav-icon">📚</span>
+        <span>错题本</span>
+      </button>
+      <button class="nav-item nav-scan" data-tab="scan">
+        <span class="nav-icon-wrap">📷</span>
+        <span>拍错题</span>
+      </button>
+      <button class="nav-item" data-tab="calendar">
+        <span class="nav-icon">📅</span>
+        <span>日历</span>
+      </button>
+      <button class="nav-item" data-tab="ebbinghaus">
+        <span class="nav-icon">🧠</span>
+        <span>曲线</span>
+        <span class="nav-badge" id="navDueBadge" style="display:none;">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 错题详情弹窗 -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="detailModalTitle">错题详情</h3>
+        <button class="icon-btn" data-close="detailModal">✕</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 艾宾浩斯复习闯关弹窗 -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="reviewModalTitle">🧠 艾宾浩斯复习</h3>
+        <button class="icon-btn" data-close="reviewModal">✕</button>
+      </div>
+      <div id="reviewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 添加日历日程弹窗 -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📅 添加日程</h3>
+        <button class="icon-btn" data-close="eventModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="evTitleInput">日程名称</label>
+        <input type="text" id="evTitleInput" class="form-control" placeholder="例如：钢琴课 / 数学单元测试" />
+      </div>
+      <div class="form-group">
+        <label for="evDateInput">日期</label>
+        <input type="date" id="evDateInput" class="form-control" />
+      </div>
+      <div class="action-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="evStartInput">开始时间</label>
+          <input type="time" id="evStartInput" class="form-control" value="16:00" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="evEndInput">结束时间</label>
+          <input type="time" id="evEndInput" class="form-control" value="17:30" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label for="evDescInput">备注</label>
+        <input type="text" id="evDescInput" class="form-control" placeholder="可选填写地点或提醒" />
+      </div>
+      <button class="btn btn-primary btn-block" id="btnConfirmAddEvent">保存日程</button>
+    </div>
+  </div>
+
+  <!-- 提示 Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 可选在线 OCR 支持（离线时会自动无缝降级） -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
